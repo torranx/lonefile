@@ -1,0 +1,54 @@
+colours off the main thread: true
+after cancel: start, result none
+after scan: results, files 60010, seen 60008, high 9, medium 0
+opens on the overview: true, nothing selected there: true, dealt with (done: 0, total: 9)
+test summary: - Would hurt to lose: 9 items (60,008 files, 20 kB), names in it: []
+dealt with one: (done: 1, total: 9)
+done: 9 -> 8, next selected 1, after undo 9, undo available true
+nothing fixed: Still only on this Mac
+after removing it: “only.p8” is no longer here, so it left the list, high 8, dealt with (done: 1, total: 9)
+list: [Keys 3], [fake 2], [shop 3]
+clicked line 0: folder selected true, items it covers 3
+right arrow: [Keys 3 open], - a.p8, - b.p8, - c.p8, [fake 2], [shop 3]
+down arrow: item selected true
+left arrow: back on folder true
+left arrow: [Keys 3], [fake 2], [shop 3]
+repo folder, nothing fixed: Nothing changed in “shop”
+repo folder, one fixed: “shop”: 1 left the list, 2 unchanged
+whole folder done: 2 done, high 5
+undone: 0 done, high 7
+COPY own drive refused: That folder is on this Mac's own drive, so the copy would be lost along with the Mac. Choose a cloud folder or another drive.
+COPY folder of keys: high 7 -> 4, copied 3, says: 3 items copied to OCDRIVE, files 3
+COPY repo: high 2, says: “shop” copied to OCDRIVE, saved: History with 3 branches
+COPY original changed: dealt with (done: 6, total: 9), high 3, listed again: true
+COPY again: high 2, both versions kept: true
+COPY cancelled at N of 60,000: leftovers 0, says: Copy cancelled
+COPY original changed while the app was closed: high 2 -> 3, listed again: true, says: “c.p8” changed after it was copied, so it's listed again
+COPY copied again, then opened again: high 2, says: none
+COPY taken off list: listed again true, copy still there true
+COPY key to cloud asks first: true
+filter: b.p8, selected ["b.p8"]
+command-delete while typing in the filter: text "", marked as done 0
+filter cleared, still on ["b.p8"]: [fake 3 open], - b.p8, - lonely, - Pictures
+second scan: results, high 3, dealt with (done: 0, total: 3), ["Pictures", "b.p8", "lonely"]
+BACKUP own disk refused: true, says: That folder is on this Mac's own drive, so a copy would be lost along with the Mac. Choose a folder on another drive.
+BACKUP added once: true, says: OCDRIVE was added. Scan again to look for copies on it.
+BACKUP scanned: high 7 -> 3, safe 1 -> 60006, OCDRIVE, away false, stuck false
+BACKUP scan again is for the folder that's shown: true
+BACKUP closed folder: OCDRIVE, away false, stuck true, high 0
+BACKUP removed: high 7, safe 1, backups 0
+DRIVE Time Machine refused: true, says: That's a Time Machine drive. Lonefile looks at its backups when you scan this Mac, so there's nothing else on it to check.
+DRIVE chosen: OCSTICK, whole drive true, looks on this Mac true
+DRIVE scanned: OCSTICK, only on this drive, ["2025.pdf", "IMG_2.jpg"], safe 2
+DRIVE offered as a place for its own files: false
+DRIVE nothing fixed: Still only on this drive
+DRIVE copied to this Mac: “2025.pdf” now has a copy elsewhere, ["IMG_2.jpg"]
+LISTS after three scans: Documents ["2024.pdf", "2025.pdf", "list.txt", "plan.txt", "renamed.jpg"], Work (shown) ["plan.txt"], OCSTICK ["IMG_2.jpg"]
+LISTS back to the drive: not scanned again true, still done 1, scans next OCSTICK, undo offered false
+LISTS after a click on Work: Work
+LISTS copied from Work, with the drive's list showing: Documents ["2024.pdf", "2025.pdf", "list.txt", "renamed.jpg"], Work [], OCSTICK (shown) ["IMG_2.jpg"]
+LISTS copied group: ["plan.txt"], on the drive's list 0
+LISTS taken off: Documents ["2024.pdf", "2025.pdf", "list.txt", "plan.txt", "renamed.jpg"], Work (shown) ["plan.txt"], OCSTICK ["IMG_2.jpg"]
+LISTS deleted the one showing: Documents (shown) ["2024.pdf", "2025.pdf", "list.txt", "plan.txt", "renamed.jpg"], OCSTICK ["IMG_2.jpg"]
+LISTS last scan of the drive offered: true
+LISTS all deleted: 0, phase start, what was done is remembered true

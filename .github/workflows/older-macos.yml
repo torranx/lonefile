@@ -1,0 +1,76 @@
+# Runs on request only: gh workflow run older-macos.yml
+name: Older macOS
+on: workflow_dispatch
+permissions:
+  contents: read
+concurrency: older-macos
+jobs:
+  build:
+    # The app is built with Xcode 27, then run on older Macs.
+    runs-on: xcode-27
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: sw_vers && xcrun swift --version
+      - run: ./scripts/make-app.sh
+      - run: xcrun swift build -c release --product lonefile
+      - run: xcrun swift build --product LonefileApp
+      - run: tar -cf built.tar build/Lonefile.app .build/release/lonefile .build/debug/LonefileApp
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: built, path: built.tar, retention-days: 3, if-no-files-found: error }
+
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-15, xcode: Xcode_26.3 }
+          - { os: macos-26, xcode: Xcode_26.6 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      DEVELOPER_DIR: /Applications/${{ matrix.xcode }}.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: sw_vers && xcrun swift --version
+      - run: xcrun swift build --build-tests
+      - name: Unit tests
+        run: xcrun swift test --skip-build --skip RealPlacesTests
+      - name: Drives in four formats, and a network drive
+        if: ${{ !cancelled() }}
+        env: { LONEFILE_REAL: 1 }
+        run: ./scripts/with-network-drive.sh xcrun swift test --skip-build --no-parallel --filter RealPlacesTests
+
+  app:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: built }
+      - run: sw_vers && tar -xf built.tar && codesign --verify --strict build/Lonefile.app
+      - name: Scan this Mac's home folder
+        run: time .build/release/lonefile --totals "$HOME"
+      - name: Every screen, a real scan and a real copy
+        if: ${{ !cancelled() }}
+        run: |
+          CHECK_BINARY="$PWD/.build/debug/LonefileApp" CHECK_SECONDS=240 ./scripts/check-app.sh "$PWD/pictures" > check.log 2>&1 || BAD=1
+          cat check.log; echo "checks $(grep -c '^TEST' check.log), pictures $(ls pictures | wc -l)"
+          [ -z "${BAD:-}" ]
+      - name: Open the finished app
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p pictures; open build/Lonefile.app; sleep 8
+          pgrep -x Lonefile; screencapture -x pictures/opened.png || true
+          pkill -x Lonefile; ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i lonefile && exit 1 || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with: { name: "pictures-${{ matrix.os }}", path: pictures, retention-days: 7 }
